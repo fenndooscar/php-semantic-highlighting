@@ -1,32 +1,34 @@
 # PHP Semantic Highlighting
 
-Плагин для OpenIDEA 0.1.57 со схемой `PhpStorm PHP Dark`. Палитра сверена с активной `Islands Dark` в PhpStorm. Провайдер разбирает текущий буфер PHP, включая несохранённые правки.
+PHP syntax highlighting for OpenIDEA 0.1.57 with a bundled **PhpStorm PHP Dark** theme. The palette was compared with PhpStorm's **Islands Dark**. The provider parses the current PHP editor buffer, including unsaved edits. It requires no additional permissions and makes no network requests.
 
-## Установка
+## Installation
 
-1. В OpenIDEA для Windows откройте **Settings → Plugins**, затем через шестерёнку выберите **Install Plugin from Package File…** и установите `dist/php.semantic-highlighting-0.1.3.zip`.
-2. В **Settings → Appearance & Behavior → Appearance → Theme** выберите **PhpStorm PHP Dark**.
-3. В **Settings → Editor → Color Scheme** выберите **Theme default**. Встроенная тема задаёт палитру. Явно выбранная схема, например `Dark PHP` от версии 0.1.1, перекрывает её цвета.
-4. Переоткройте PHP-файл. В окне WSL-проекта код плагина загружается на стороне WSL автоматически.
+1. In OpenIDEA, open **Settings → Plugins**, choose **Install Plugin from Package File…** from the gear menu, and select `fenndooscar.php-semantic-highlighting-0.1.4.oiplugin`.
+2. In **Settings → Appearance & Behavior → Appearance → Theme**, choose **PhpStorm PHP Dark**.
+3. In **Settings → Editor → Color Scheme**, select **Theme default**. An explicit color scheme, such as **Dark PHP** from version 0.1.1, overrides the bundled theme's colors.
+4. Reopen a PHP file. For WSL projects, OpenIDEA loads the plugin on the WSL side automatically.
 
-## Палитра
+The marketplace package uses the publisher ID `fenndooscar.php-semantic-highlighting`. If you installed an earlier local build under `php.semantic-highlighting`, disable it so that only one provider contributes PHP tokens.
 
-| Элемент PHP | Цвет |
+## Palette
+
+| PHP element | Color |
 | --- | --- |
-| Фон редактора | `#191A1C` |
-| Имена и скобки атрибутов | `#B3AE60` |
-| Метки именованных аргументов с двоеточием | `#467CDA` |
-| Локальные переменные, `$this`, обычные параметры и объявления продвигаемых свойств | `#9876AA` |
-| Обращения к полям объекта | `#C77DBB` |
-| Константы классов и варианты enum | `#9876AA`, курсив |
-| Встроенные типы, приведения, `readonly`, `isset` и `instanceof` | `#CF8E6D` |
-| Вызовы и импорты функций | `#57AAF7` |
+| Editor background | `#191A1C` |
+| Attribute names and brackets | `#B3AE60` |
+| Named argument labels and their colons | `#467CDA` |
+| Local variables, `$this`, regular parameters, and promoted property declarations | `#9876AA` |
+| Object property accesses | `#C77DBB` |
+| Class constants and enum cases | `#9876AA`, italic |
+| Built-in types, casts, `readonly`, `isset`, and `instanceof` | `#CF8E6D` |
+| Function calls and imports | `#57AAF7` |
 
-OpenIDEA 0.1.57 не предоставляет токен для именованного аргумента, поэтому провайдер использует слот `Macro`, а тема окрашивает его независимо от `Parameter`. Выбор темы действует на весь редактор. Общие атрибуты темы, включая цвет макросов и параметров, используются и другими языками. В OpenIDEA типы внутри PHPDoc сохраняют цвет комментария. Подсказки, диагностику и оформление интерфейса контролирует IDE.
+OpenIDEA 0.1.57 uses the `Macro` style for this plugin's named argument tokens, so their color can differ from `Parameter`. The theme applies editor-wide, and other languages share some of its styles, including macros and parameters. PHPDoc types retain the comment color. The IDE controls inlay hints, diagnostics, and other interface details.
 
-## Сборка
+## Building
 
-Для нативных тестов нужен C-компилятор для установленного Rust toolchain. Для WASM нужен Clang с поддержкой `wasm32-wasip2` и [sysroot WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-30). Пример для PowerShell при наличии `clang` в `PATH`.
+Install Rust through `rustup`, a native C compiler for the tests, and `openidea-plugin` from [OpenIDEA 0.1.57](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.57). The WASM build also needs Clang with `wasm32-wasip2` support and the [WASI SDK sysroot](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-30). This example uses PowerShell and assumes `clang` is in `PATH`.
 
 ```powershell
 $env:CC_wasm32_wasip2 = 'clang'
@@ -35,8 +37,18 @@ rustup target add wasm32-wasip2
 cargo test --locked
 openidea-plugin build
 openidea-plugin check
-openidea-plugin pack --out dist/php.semantic-highlighting-0.1.3.zip
-openidea-plugin check dist/php.semantic-highlighting-0.1.3.zip
+openidea-plugin pack --out dist/fenndooscar.php-semantic-highlighting-0.1.4.oiplugin
+openidea-plugin check dist/fenndooscar.php-semantic-highlighting-0.1.4.oiplugin
 ```
 
-Для ручной проверки подходит `examples/OpenIdeaPhpHighlightingProbe.php`.
+Use [the PHP sample](examples/OpenIdeaPhpHighlightingProbe.php) for a manual check.
+
+## Marketplace publishing
+
+Pack from the source for the release tag. Pass `--publisher fenndooscar --key <publisher-key-file>` to `openidea-plugin pack` to sign the package with the publisher's Ed25519 key. For a first release, `openidea-plugin keygen <publisher-key-file>` creates the key and prints its public part. Keep the private file outside the repository and reuse it for updates.
+
+Attach the signed `.oiplugin` to the `v0.1.4` GitHub release. Submit `publishers/fenndooscar.toml` and `plugins/fenndooscar.php-semantic-highlighting.toml` to the [OpenIDEA community registry](https://github.com/l0ng-ai/openidea-plugins). The publisher entry records the owner and public key. The plugin entry records the public repository, release asset URL, and SHA-256 of the signed package.
+
+## License
+
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for bundled dependency notices.

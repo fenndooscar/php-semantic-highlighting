@@ -131,7 +131,7 @@ dependencies = [
 
 [[package]]
 name = "openidea-plugin-php-semantic-highlighting"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "openidea-plugin",
  "tree-sitter",

@@ -1,7 +1,12 @@
-id = "php.semantic-highlighting"
+id = "fenndooscar.php-semantic-highlighting"
 name = "PHP Semantic Highlighting"
-version = "0.1.3"
-description = "PHP semantic highlighting and a PhpStorm Islands Dark editor palette."
+version = "0.1.4"
+description = "Highlights PHP attributes, named arguments, and promoted properties. Includes the PhpStorm PHP Dark editor theme."
+authors = ["fenndooscar"]
+homepage = "https://github.com/fenndooscar/php-semantic-highlighting"
+license = "Apache-2.0"
+change-notes = "First community marketplace package. Includes the PhpStorm PHP Dark theme and an icon for the plugin listing."
+icon = "icon.svg"
 categories = ["languages", "themes"]
 engines.openidea = "^1.3"
 wasm = "dist/plugin.wasm"
