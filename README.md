@@ -4,7 +4,7 @@ PHP syntax highlighting for OpenIDEA 0.1.57 with a bundled **PhpStorm PHP Dark**
 
 ## Installation
 
-1. Download `fenndooscar.php-semantic-highlighting-0.1.5-local.zip` from [GitHub Releases](https://github.com/fenndooscar/php-semantic-highlighting/releases/latest). In OpenIDEA, open **Settings → Plugins**, choose **Install Plugin from Package File…** from the gear menu, and select the ZIP. It is the standalone package for installations where OpenIDEA does not yet know the publisher.
+1. Download the `-local.zip` package from [GitHub Releases](https://github.com/fenndooscar/php-semantic-highlighting/releases/latest). In OpenIDEA, open **Settings → Plugins**, choose **Install Plugin from Package File…** from the gear menu, and select the ZIP. It is the standalone package for installations where OpenIDEA does not yet know the publisher.
 2. In **Settings → Appearance & Behavior → Appearance → Theme**, choose **PhpStorm PHP Dark**.
 3. In **Settings → Editor → Color Scheme**, select **Theme default**. An explicit color scheme, such as **Dark PHP** from version 0.1.1, overrides the bundled theme's colors.
 4. Reopen a PHP file. For WSL projects, OpenIDEA loads the plugin on the WSL side automatically.
@@ -45,15 +45,15 @@ rustup target add wasm32-wasip2
 cargo test --locked
 openidea-plugin build
 openidea-plugin check
-openidea-plugin pack --out dist/fenndooscar.php-semantic-highlighting-0.1.5.oiplugin
-openidea-plugin check dist/fenndooscar.php-semantic-highlighting-0.1.5.oiplugin
+openidea-plugin pack --out dist/fenndooscar.php-semantic-highlighting-0.1.6-local.zip
+openidea-plugin check dist/fenndooscar.php-semantic-highlighting-0.1.6-local.zip
 ```
 
 Use [the PHP sample](examples/OpenIdeaPhpHighlightingProbe.php) for a manual check.
 
 ## Releases
 
-GitHub Actions runs the Rust tests and checks the WASM package on pull requests and pushes to `main`. To publish a release, update the version in `plugin.toml`, `Cargo.toml`, and `Cargo.lock`, then push a matching tag such as `v0.1.5`.
+GitHub Actions runs the Rust tests and checks the WASM package on pull requests and pushes to `main`. To publish a release, update the version in `plugin.toml`, `Cargo.toml`, and `Cargo.lock`, then push a matching tag such as `v0.1.6`.
 
 The workflow signs the marketplace `.oiplugin` with the `OPENIDEA_PUBLISHER_KEY` Actions secret and publishes it alongside an unsigned standalone ZIP and their SHA-256 checksums. Set the secret to the contents of the private key from `openidea-plugin keygen`. Reuse that key for updates.
 

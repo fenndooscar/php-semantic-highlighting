@@ -1,11 +1,11 @@
 id = "fenndooscar.php-semantic-highlighting"
 name = "PHP Semantic Highlighting"
-version = "0.1.5"
+version = "0.1.6"
 description = "Highlights PHP attributes, named arguments, and promoted properties. Includes the PhpStorm PHP Dark editor theme."
 authors = ["fenndooscar"]
 homepage = "https://github.com/fenndooscar/php-semantic-highlighting"
 license = "Apache-2.0"
-change-notes = "Choose a custom color for PHP named arguments and export it as a theme."
+change-notes = "Use standalone PHP examples in tests and the color picker preview."
 icon = "icon.svg"
 categories = ["languages", "themes"]
 engines.openidea = "^1.18"

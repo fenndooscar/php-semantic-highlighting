@@ -26,7 +26,7 @@ fn keyword(line: u32, column: u32, length: u32) -> SemanticToken {
 #[test]
 fn exact_utf16_ranges_and_token_kinds() {
     let source = r"<?php
-/* 🐘 */ #[\Meta\ExampleCaption('demo_value'), ExampleTag(labelName: 'sample')]
+/* 🐘 */ #[\Demo\Label('sample'), ExampleTag(label: 'demo')]
 final class Demo {
     public function __CONSTRUCT(
         #[Mark] private readonly int $id,
@@ -42,10 +42,10 @@ final class Demo {
             PhpHighlighting::default().semantic_tokens(&document(&source)),
             [
                 token(TokenKind::Decorator, 1, 9, 2),   // #[
-                token(TokenKind::Decorator, 1, 11, 20), // \Meta\ExampleCaption
-                token(TokenKind::Decorator, 1, 47, 10), // ExampleTag
-                token(TokenKind::Macro, 1, 58, 10),     // labelName:
-                token(TokenKind::Decorator, 1, 78, 1),  // ]
+                token(TokenKind::Decorator, 1, 11, 11), // \Demo\Label
+                token(TokenKind::Decorator, 1, 34, 10), // ExampleTag
+                token(TokenKind::Macro, 1, 45, 6),      // label:
+                token(TokenKind::Decorator, 1, 59, 1),  // ]
                 token(TokenKind::Decorator, 4, 8, 2),   // #[
                 token(TokenKind::Decorator, 4, 10, 4),  // Mark
                 token(TokenKind::Decorator, 4, 14, 1),  // ]
@@ -69,8 +69,8 @@ final class Demo {
 #[test]
 fn other_php_syntax_stays_untouched() {
     let source = r##"<?php
-// #[ExampleCaption(label: 'comment')]
-$literal = "#[ExampleCaption(label: 'string')]";
+// #[ExampleTag(label: 'comment')]
+$literal = "#[ExampleTag(label: 'string')]";
 $keys = ['label' => 1];
 label:
 run(label);

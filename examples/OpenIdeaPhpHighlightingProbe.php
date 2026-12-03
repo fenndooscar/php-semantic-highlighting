@@ -1,7 +1,7 @@
 <?php
 
-#[ExampleCaption('demo_value')]
-#[ExampleTag(labelName: 'demo_text')]
+#[Label('sample')]
+#[ExampleTag(label: 'demo')]
 final class OpenIdeaPhpHighlightingProbe
 {
     public function __construct(public int $id, string $regular) {}
