@@ -1,14 +1,14 @@
 id = "fenndooscar.php-semantic-highlighting"
 name = "PHP Semantic Highlighting"
-version = "0.1.4"
+version = "0.1.5"
 description = "Highlights PHP attributes, named arguments, and promoted properties. Includes the PhpStorm PHP Dark editor theme."
 authors = ["fenndooscar"]
 homepage = "https://github.com/fenndooscar/php-semantic-highlighting"
 license = "Apache-2.0"
-change-notes = "First community marketplace package. Includes the PhpStorm PHP Dark theme and an icon for the plugin listing."
+change-notes = "Choose a custom color for PHP named arguments and export it as a theme."
 icon = "icon.svg"
 categories = ["languages", "themes"]
-engines.openidea = "^1.3"
+engines.openidea = "^1.18"
 wasm = "dist/plugin.wasm"
 
 [[contributes.providers]]
@@ -17,3 +17,26 @@ languages = ["php"]
 
 [[contributes.themes]]
 path = "themes/phpstorm-php-dark.theme.json"
+
+[[contributes.commands]]
+id = "customize-colors"
+title = "Customize PHP Named Argument Color"
+
+[[contributes.dialogs]]
+id = "php-colors"
+title = "PHP Named Argument Color"
+web = "web/colors.html"
+width = 480
+height = 300
+
+[contributes.settings]
+title = "PHP Semantic Highlighting"
+
+[[contributes.settings.pages]]
+id = "colors"
+title = "Colors"
+schema = "settings/colors.json"
+
+[[contributes.settings.pages.actions]]
+title = "Customize Named Argument Color…"
+command = "customize-colors"

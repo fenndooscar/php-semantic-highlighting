@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHP Named Argument Color</title>
+<style>
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body {
+    margin: 16px;
+    color: var(--openidea-fg);
+    background: var(--openidea-bg);
+    font: var(--openidea-font-size, 14px) var(--openidea-font-ui, system-ui);
+    line-height: 1.5;
+  }
+  .color-field { display: flex; align-items: center; gap: 12px; }
+  input[type="color"] { width: 42px; height: 28px; cursor: pointer; }
+  output, pre { font-family: var(--openidea-font-mono, monospace); }
+  pre { background: #191a1c; color: #bcbec4; padding: 12px; overflow-x: auto; }
+  button { font: inherit; padding: 4px 12px; }
+  #status { color: var(--openidea-fg-muted); }
+</style>
+<label class="color-field">
+  Named argument color
+  <input id="color" type="color" disabled>
+  <output id="hex" for="color"></output>
+</label>
+<pre><code>#[ExampleTag(<span id="argument">labelName:</span> 'sample')]</code></pre>
+<button id="export" type="button" disabled>Export Theme…</button>
+<p id="status" role="status">Install the exported ZIP from Settings → Plugins, then choose PhpStorm PHP Dark (Custom) under Appearance.</p>
+<script type="module" src="./colors.js"></script>
+</html>

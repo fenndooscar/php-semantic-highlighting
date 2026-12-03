@@ -69,7 +69,8 @@ jobs:
           release.mkdir()
           (release / 'notes.md').write_text(
               plugin['change-notes'] + '\n\n'
-              'Install the `.oiplugin` from Settings → Plugins → Install Plugin from Package File.\n',
+              'Install the `-local.zip` from Settings → Plugins → Install Plugin from Package File. '
+              'The signed `.oiplugin` is for the OpenIDEA marketplace.\n',
               encoding='utf-8',
           )
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
@@ -100,6 +101,12 @@ jobs:
           fi
           openidea-plugin check "$package"
           (cd release && sha256sum "$PACKAGE" > "$PACKAGE.sha256")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            standalone="release/${PACKAGE%.oiplugin}-local.zip"
+            openidea-plugin pack --out "$standalone"
+            openidea-plugin check "$standalone"
+            (cd release && sha256sum "${PACKAGE%.oiplugin}-local.zip" >> "$PACKAGE.sha256")
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -119,7 +126,7 @@ jobs:
           name: plugin-package
           path: release/
 
-      - name: Publish the signed package and checksum
+      - name: Publish the packages and checksums
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -127,4 +134,4 @@ jobs:
         run: |
           (cd release && sha256sum --check ./*.sha256)
           gh release create "$TAG" --repo "$REPOSITORY" --verify-tag --title "$TAG" \
-            --notes-file release/notes.md release/*.oiplugin release/*.sha256
+            --notes-file release/notes.md release/*.oiplugin release/*-local.zip release/*.sha256

@@ -4,12 +4,12 @@ PHP syntax highlighting for OpenIDEA 0.1.57 with a bundled **PhpStorm PHP Dark**
 
 ## Installation
 
-1. In OpenIDEA, open **Settings → Plugins**, choose **Install Plugin from Package File…** from the gear menu, and select `fenndooscar.php-semantic-highlighting-0.1.4.oiplugin`.
+1. Download `fenndooscar.php-semantic-highlighting-0.1.5-local.zip` from [GitHub Releases](https://github.com/fenndooscar/php-semantic-highlighting/releases/latest). In OpenIDEA, open **Settings → Plugins**, choose **Install Plugin from Package File…** from the gear menu, and select the ZIP. It is the standalone package for installations where OpenIDEA does not yet know the publisher.
 2. In **Settings → Appearance & Behavior → Appearance → Theme**, choose **PhpStorm PHP Dark**.
 3. In **Settings → Editor → Color Scheme**, select **Theme default**. An explicit color scheme, such as **Dark PHP** from version 0.1.1, overrides the bundled theme's colors.
 4. Reopen a PHP file. For WSL projects, OpenIDEA loads the plugin on the WSL side automatically.
 
-The marketplace package uses the publisher ID `fenndooscar.php-semantic-highlighting`. If you installed an earlier local build under `php.semantic-highlighting`, disable it so that only one provider contributes PHP tokens.
+The marketplace plugin ID is `fenndooscar.php-semantic-highlighting`. If you installed an earlier local build under `php.semantic-highlighting`, disable it so that only one provider contributes PHP tokens.
 
 ## Palette
 
@@ -26,6 +26,14 @@ The marketplace package uses the publisher ID `fenndooscar.php-semantic-highligh
 
 OpenIDEA 0.1.57 uses the `Macro` style for this plugin's named argument tokens, so their color can differ from `Parameter`. The theme applies editor-wide, and other languages share some of its styles, including macros and parameters. PHPDoc types retain the comment color. The IDE controls inlay hints, diagnostics, and other interface details.
 
+## Custom named argument color
+
+1. In **Settings → Plugins → PHP Semantic Highlighting → Colors**, choose **Customize Named Argument Color…**. You can also find **Customize PHP Named Argument Color** in Find Action.
+2. Choose a color in the picker and click **Export Theme…** to save `php-semantic-highlighting-custom.zip`.
+3. Use **Settings → Plugins → Install Plugin from Package File…** to install the ZIP. It contains a local, unsigned theme with no executable code. Select **PhpStorm PHP Dark (Custom)** in **Settings → Appearance & Behavior → Appearance → Theme** and keep **Theme default** as the editor color scheme.
+
+OpenIDEA 0.1.57 reads the color from the selected theme. To change it again, export and install a new copy. The export changes `--syn-annotation` and preserves the other colors from **PhpStorm PHP Dark**. The token can also color macros in other languages.
+
 ## Building
 
 Install Rust through `rustup`, a native C compiler for the tests, and `openidea-plugin` from [OpenIDEA 0.1.57](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.57). The WASM build also needs Clang with `wasm32-wasip2` support and the [WASI SDK sysroot](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-30). This example uses PowerShell and assumes `clang` is in `PATH`.
@@ -37,17 +45,19 @@ rustup target add wasm32-wasip2
 cargo test --locked
 openidea-plugin build
 openidea-plugin check
-openidea-plugin pack --out dist/fenndooscar.php-semantic-highlighting-0.1.4.oiplugin
-openidea-plugin check dist/fenndooscar.php-semantic-highlighting-0.1.4.oiplugin
+openidea-plugin pack --out dist/fenndooscar.php-semantic-highlighting-0.1.5.oiplugin
+openidea-plugin check dist/fenndooscar.php-semantic-highlighting-0.1.5.oiplugin
 ```
 
 Use [the PHP sample](examples/OpenIdeaPhpHighlightingProbe.php) for a manual check.
 
-## Marketplace publishing
+## Releases
 
-Pack from the source for the release tag. Pass `--publisher fenndooscar --key <publisher-key-file>` to `openidea-plugin pack` to sign the package with the publisher's Ed25519 key. For a first release, `openidea-plugin keygen <publisher-key-file>` creates the key and prints its public part. Keep the private file outside the repository and reuse it for updates.
+GitHub Actions runs the Rust tests and checks the WASM package on pull requests and pushes to `main`. To publish a release, update the version in `plugin.toml`, `Cargo.toml`, and `Cargo.lock`, then push a matching tag such as `v0.1.5`.
 
-Attach the signed `.oiplugin` to the `v0.1.4` GitHub release. Submit `publishers/fenndooscar.toml` and `plugins/fenndooscar.php-semantic-highlighting.toml` to the [OpenIDEA community registry](https://github.com/l0ng-ai/openidea-plugins). The publisher entry records the owner and public key. The plugin entry records the public repository, release asset URL, and SHA-256 of the signed package.
+The workflow signs the marketplace `.oiplugin` with the `OPENIDEA_PUBLISHER_KEY` Actions secret and publishes it alongside an unsigned standalone ZIP and their SHA-256 checksums. Set the secret to the contents of the private key from `openidea-plugin keygen`. Reuse that key for updates.
+
+To list a release in the OpenIDEA marketplace, submit `publishers/fenndooscar.toml` and `plugins/fenndooscar.php-semantic-highlighting.toml` to the [OpenIDEA community registry](https://github.com/l0ng-ai/openidea-plugins). Use the signed `.oiplugin` URL and checksum in the plugin entry.
 
 ## License
 

@@ -1,9 +1,13 @@
 use openidea_plugin::semantic_tokens::{
     Document, SemanticToken, SemanticTokens, TokenKind, TokenModifier,
 };
-use openidea_plugin::{Error, Invocation, Plugin, Position, Range, register_plugin, text};
+use openidea_plugin::views::{View, ViewEvent, Viewport, Views};
+use openidea_plugin::{Error, Invocation, Plugin, Position, Range, host, register_plugin, text};
 use std::ops::Range as ByteRange;
 use tree_sitter::{Node, Parser};
+
+const COLORS_DIALOG: &str = "php-colors";
+const BASE_THEME: &str = include_str!("../themes/phpstorm-php-dark.theme.json");
 
 struct PhpHighlighting {
     parser: Parser,
@@ -26,7 +30,26 @@ impl Plugin for PhpHighlighting {
         _: &Invocation,
         _: Option<&str>,
     ) -> Result<Option<String>, Error> {
-        Err(Error::NotFound(id.into()))
+        if id != "customize-colors" {
+            return Err(Error::NotFound(id.into()));
+        }
+        host::reveal_view(COLORS_DIALOG)?;
+        Ok(None)
+    }
+}
+
+impl Views for PhpHighlighting {
+    fn render(&mut self, view: &str, _: Option<Viewport>, _: &Invocation) -> Result<View, Error> {
+        Err(Error::NotFound(view.into()))
+    }
+
+    fn handle(&mut self, view: &str, event: ViewEvent, _: &Invocation) -> Result<(), Error> {
+        if view == COLORS_DIALOG
+            && matches!(event, ViewEvent::Message(request) if request == "get-theme")
+        {
+            host::post_view_message(COLORS_DIALOG, BASE_THEME)?;
+        }
+        Ok(())
     }
 }
 
@@ -280,7 +303,7 @@ impl Positions {
     }
 }
 
-register_plugin!(PhpHighlighting, semantic_tokens);
+register_plugin!(PhpHighlighting, semantic_tokens, views);
 
 #[cfg(test)]
 mod tests;
