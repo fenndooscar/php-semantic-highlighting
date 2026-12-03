@@ -1,0 +1,22 @@
+{
+  "id": "phpstorm-php-dark",
+  "name": "PhpStorm PHP Dark",
+  "kind": "dark",
+  "tokens": {
+    "--bg-editor": "#191a1c",
+    "--bg-editor-gutter": "#191a1c",
+    "--bg-current-line": "#1f2024",
+    "--syn-annotation": "#467cda",
+    "--syn-builtin-type": "#cf8e6d",
+    "--syn-constant": "#9876aa",
+    "--syn-constant-italic": "italic",
+    "--syn-decorator": "#b3ae60",
+    "--syn-doc-comment-tag-italic": "italic",
+    "--syn-doc-comment-tag-value": "#9876aa",
+    "--syn-doc-comment-tag-value-italic": "italic",
+    "--syn-param": "#9876aa",
+    "--syn-php-function-call": "#57aaf7",
+    "--syn-php-variable": "#9876aa",
+    "--syn-property": "#c77dbb"
+  }
+}
