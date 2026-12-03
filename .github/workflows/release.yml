@@ -1,0 +1,130 @@
+name: Plugin CI and releases
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: '1.99.1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --target wasm32-wasip2
+
+          cli=openidea-plugin-linux-x86_64.gz
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/$cli" -o "$RUNNER_TEMP/$cli"
+          echo "b4f8224e398bbc71ac97ffd3a4eaa294b2586523ca100d50906a53c24bee1858  $RUNNER_TEMP/$cli" | sha256sum --check
+          gzip -dc "$RUNNER_TEMP/$cli" > "$RUNNER_TEMP/openidea-plugin"
+          chmod +x "$RUNNER_TEMP/openidea-plugin"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+          wasi_archive=wasi-sdk-30.0-x86_64-linux.tar.gz
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/$wasi_archive" -o "$RUNNER_TEMP/$wasi_archive"
+          echo "0507679dff16814b74516cd969a9b16d2ced1347388024bc7966264648c78bfb  $RUNNER_TEMP/$wasi_archive" | sha256sum --check
+          wasi_sdk="$RUNNER_TEMP/wasi-sdk"
+          mkdir "$wasi_sdk"
+          tar -xzf "$RUNNER_TEMP/$wasi_archive" -C "$wasi_sdk" --strip-components=1
+          echo "CC_wasm32_wasip2=$wasi_sdk/bin/clang" >> "$GITHUB_ENV"
+          echo "WASI_SYSROOT=$wasi_sdk/share/wasi-sysroot" >> "$GITHUB_ENV"
+
+      - name: Test and build
+        run: |
+          cargo fmt --check
+          cargo test --locked
+          openidea-plugin build
+          git diff --exit-code -- Cargo.lock
+
+      - name: Verify version and prepare release names
+        id: package
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          plugin = tomllib.loads(Path('plugin.toml').read_text(encoding='utf-8'))
+          crate = tomllib.loads(Path('Cargo.toml').read_text(encoding='utf-8'))
+          version = plugin['version']
+          if version != crate['package']['version'] or not re.fullmatch(r'\d+\.\d+\.\d+', version):
+              raise SystemExit('plugin.toml and Cargo.toml must declare the same release version')
+          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != f'v{version}':
+              raise SystemExit(f'The release tag must be v{version}')
+          release = Path('release')
+          release.mkdir()
+          (release / 'notes.md').write_text(
+              plugin['change-notes'] + '\n\n'
+              'Install the `.oiplugin` from Settings → Plugins → Install Plugin from Package File.\n',
+              encoding='utf-8',
+          )
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f"filename={plugin['id']}-{version}.oiplugin", file=output)
+          PY
+
+      - name: Pack and check the plugin
+        env:
+          PACKAGE: ${{ steps.package.outputs.filename }}
+          PUBLISHER_KEY: ${{ github.ref_type == 'tag' && secrets.OPENIDEA_PUBLISHER_KEY || '' }}
+        run: |
+          package="release/$PACKAGE"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if [[ -z "$PUBLISHER_KEY" ]]; then
+              echo 'Set the OPENIDEA_PUBLISHER_KEY Actions secret to publish a signed release.' >&2
+              exit 1
+            fi
+            umask 077
+            key=$(mktemp "$RUNNER_TEMP/openidea-key.XXXXXX")
+            trap 'rm -f -- "$key"' EXIT
+            printf '%s' "$PUBLISHER_KEY" > "$key"
+            unset PUBLISHER_KEY
+            openidea-plugin pack --publisher fenndooscar --key "$key" --out "$package"
+            rm -f -- "$key"
+            umask 022
+          else
+            openidea-plugin pack --out "$package"
+          fi
+          openidea-plugin check "$package"
+          (cd release && sha256sum "$PACKAGE" > "$PACKAGE.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-package
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-package
+          path: release/
+
+      - name: Publish the signed package and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd release && sha256sum --check ./*.sha256)
+          gh release create "$TAG" --repo "$REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file release/notes.md release/*.oiplugin release/*.sha256
